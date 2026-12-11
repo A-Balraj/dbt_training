@@ -1,3 +1,5 @@
+{% set batch = get_latest_batch() %}
+
 {{ config(
     materialized='incremental',
     unique_key='src_customerNumber',
@@ -23,8 +25,8 @@ SELECT
     s.update_timestamp AS src_update_timestamp,
     COALESCE(d.dw_create_timestamp, GETDATE()) AS dw_create_timestamp,
     GETDATE() AS dw_update_timestamp,
-    {{ var('etl_batch_no') }}::INTEGER AS etl_batch_no,
-    '{{ var("etl_batch_date") }}'::DATE AS etl_batch_date
+    {{ batch['etl_batch_no'] }}::INTEGER AS etl_batch_no,
+    '{{ batch['etl_batch_date'] }}'::DATE AS etl_batch_date
 FROM {{ source('devstage', 'customers') }} s
 LEFT JOIN {{ ref('employees') }} e
     ON s.salesRepEmployeeNumber = e.employeeNumber

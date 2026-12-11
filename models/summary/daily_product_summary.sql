@@ -1,3 +1,5 @@
+{% set batch = get_latest_batch() %}
+
 {{ config(
     materialized='incremental',
     unique_key=['summary_date', 'dw_product_id'],
@@ -7,8 +9,8 @@
 WITH batch_parameters AS (
     SELECT
         CASE
-            WHEN '{{ var("etl_batch_date") }}' = '2005-06-09' THEN '2001-01-01'::DATE
-            ELSE '{{ var("etl_batch_date") }}'::DATE
+            WHEN '{{ batch['etl_batch_date'] }}' = '2005-06-09' THEN '2001-01-01'::DATE
+            ELSE '{{ batch['etl_batch_date'] }}'::DATE
         END AS batch_date
 ),
 
@@ -62,8 +64,8 @@ SELECT
     CASE WHEN COALESCE(ca.cancelled_order_count, 0) > 0 THEN 1 ELSE 0 END AS cancelled_order_apd,
     GETDATE() AS dw_create_timestamp,
     GETDATE() AS dw_update_timestamp,
-    {{ var('etl_batch_no') }}::INTEGER AS etl_batch_no,
-    '{{ var("etl_batch_date") }}'::DATE AS etl_batch_date
+    {{ batch['etl_batch_no'] }}::INTEGER AS etl_batch_no,
+    '{{ batch['etl_batch_date'] }}'::DATE AS etl_batch_date
 FROM activity_dates ad
 LEFT JOIN order_amounts oa
     ON ad.dw_product_id = oa.dw_product_id AND ad.summary_date = oa.summary_date

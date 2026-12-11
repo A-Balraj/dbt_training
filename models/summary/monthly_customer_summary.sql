@@ -1,3 +1,5 @@
+{% set batch = get_latest_batch() %}
+
 {{ config(
     materialized='incremental',
     unique_key=['start_of_the_month_date', 'dw_customer_id']
@@ -6,8 +8,8 @@
 WITH batch_parameters AS (
     SELECT
         CASE
-            WHEN '{{ var("etl_batch_date") }}' = '2005-06-09' THEN '2001-01-01'::DATE
-            ELSE '{{ var("etl_batch_date") }}'::DATE
+            WHEN '{{ batch['etl_batch_date'] }}' = '2005-06-09' THEN '2001-01-01'::DATE
+            ELSE '{{ batch['etl_batch_date'] }}'::DATE
         END AS batch_date
 ),
 
@@ -123,8 +125,8 @@ SELECT
     CASE WHEN DATE_TRUNC('month', fp.first_payment_date)::DATE = ad.start_of_the_month_date THEN 1 ELSE 0 END AS new_customer_paid_apm,
     GETDATE() AS dw_create_timestamp,
     GETDATE() AS dw_update_timestamp,
-    {{ var('etl_batch_no') }}::INTEGER AS etl_batch_no,
-    '{{ var("etl_batch_date") }}'::DATE AS etl_batch_date
+    {{ batch['etl_batch_no'] }}::INTEGER AS etl_batch_no,
+    '{{ batch['etl_batch_date'] }}'::DATE AS etl_batch_date
 FROM activity_dates ad
 INNER JOIN {{ ref('customers') }} c
     ON ad.dw_customer_id = c.dw_customer_id
