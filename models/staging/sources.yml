@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: devstage
+    schema: dev_stage
+    tables:
+      - name: offices
+      - name: employees
+      - name: customers
+      - name: productlines
+      - name: products
+      - name: orders
+      - name: payments
+      - name: orderdetails
+
+  - name: etl_metadata
+    schema: etl_metadata
+    tables:
+      - name: batch_control

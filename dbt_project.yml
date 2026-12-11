@@ -1,0 +1,23 @@
+name: 'classicmodels_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'classicmodels_dbt'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+vars:
+  etl_batch_no: 101
+  etl_batch_date: '2005-06-09'
+
+models:
+  classicmodels_dbt:
+    +materialized: incremental
+    +on_schema_change: ignore
+    base:
+      +schema: dev_dw
+    history:
+      +schema: dev_dw
+    summary:
+      +schema: dev_dw
