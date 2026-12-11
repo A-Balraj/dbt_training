@@ -1,3 +1,5 @@
+{% set batch = get_latest_batch() %}
+
 {{ config(
     materialized='incremental',
     incremental_strategy='append',
@@ -5,11 +7,11 @@
         """
         UPDATE {{ this }}
         SET
-            effective_to_date = DATEADD(day, -1, '{{ var('etl_batch_date') }}'::DATE),
+            effective_to_date = DATEADD(day, -1, '""" ~ batch['etl_batch_date'] ~ """'::DATE),
             dw_active_record_ind = 0,
             dw_update_timestamp = GETDATE(),
-            update_etl_batch_no = {{ var('etl_batch_no') }}::INTEGER,
-            update_etl_batch_date = '{{ var('etl_batch_date') }}'::DATE
+            update_etl_batch_no = """ ~ batch['etl_batch_no'] ~ """::INTEGER,
+            update_etl_batch_date = '""" ~ batch['etl_batch_date'] ~ """'::DATE
         FROM {{ ref('customers') }} c
         WHERE {{ this }}.dw_customer_id = c.dw_customer_id
           AND {{ this }}.dw_active_record_ind = 1
@@ -21,13 +23,13 @@
 SELECT
     c.dw_customer_id,
     c.creditLimit,
-    '{{ var('etl_batch_date') }}'::DATE AS effective_from_date,
+    '{{ batch['etl_batch_date'] }}'::DATE AS effective_from_date,
     '9999-12-31'::DATE AS effective_to_date,
     1 AS dw_active_record_ind,
     GETDATE() AS dw_create_timestamp,
     GETDATE() AS dw_update_timestamp,
-    {{ var('etl_batch_no') }}::INTEGER AS create_etl_batch_no,
-    '{{ var('etl_batch_date') }}'::DATE AS create_etl_batch_date,
+    {{ batch['etl_batch_no'] }}::INTEGER AS create_etl_batch_no,
+    '{{ batch['etl_batch_date'] }}'::DATE AS create_etl_batch_date,
     NULL::INTEGER AS update_etl_batch_no,
     NULL::DATE AS update_etl_batch_date
 FROM {{ ref('customers') }} c
