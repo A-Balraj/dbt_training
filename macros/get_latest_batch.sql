@@ -11,9 +11,12 @@
   {% if execute %}
     {% set results = run_query(query) %}
     {% if results and results.rows | length > 0 %}
+      {% set batch_no = results.columns[0].values()[0] %}
+      {% set batch_date = results.columns[1].values()[0] %}
+      {{ log("Fetched batch from etl_metadata.batch_control -> etl_batch_no: " ~ batch_no ~ ", etl_batch_date: " ~ batch_date, info=True) }}
       {{ return({
-        'etl_batch_no': results.columns[0].values()[0],
-        'etl_batch_date': results.columns[1].values()[0]
+        'etl_batch_no': batch_no,
+        'etl_batch_date': batch_date
       }) }}
     {% endif %}
   {% endif %}
